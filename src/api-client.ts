@@ -101,6 +101,16 @@ export class GocApiClient {
     }
   }
 
+  async writeCost(method: "PUT" | "DELETE", key: string, data: unknown): Promise<unknown> {
+    try {
+      const response = await this.http.request({ method, url: `/fleet/costs/${encodeURIComponent(key)}`, data });
+      return method === "DELETE" ? { withdrawn: true } : response.data;
+    } catch (error) {
+      if (axios.isAxiosError(error)) throw new Error(`goc_api cost request failed (${error.response?.status ?? 503})`);
+      throw error;
+    }
+  }
+
   async patch<T = unknown>(path: string, data?: unknown): Promise<T> {
     try {
       const res = await this.http.patch<T>(path, data);
